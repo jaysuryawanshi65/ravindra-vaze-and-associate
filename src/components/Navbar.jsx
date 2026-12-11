@@ -8,15 +8,40 @@ import {
   ArrowUpRight,
   Languages,
 } from "lucide-react";
+
 import { useTranslation } from "react-i18next";
-import i18n from "../i18n";
 import { company } from "../data/siteData";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const { t } = useTranslation();
   const [activeSection, setActiveSection] = useState("home");
 
+  const { t, i18n } = useTranslation();
+
+  const links = [
+    ["home", "#home"],
+    ["about", "#about"],
+    ["services", "#services"],
+    ["projects", "#projects"],
+    ["network", "#network"],
+    ["events", "#events"],
+    ["technicalGuide", "#technical-guide"],
+    ["gallery", "#gallery"],
+    ["activitiesNav", "#activities"],
+    ["contact", "#contact"],
+  ];
+
+  // Language Change
+  const changeLanguage = async (language) => {
+    try {
+      await i18n.changeLanguage(language);
+      localStorage.setItem("language", language);
+    } catch (error) {
+      console.error("Language change failed:", error);
+    }
+  };
+
+  // Active Section Observer
   useEffect(() => {
     const sections = links.map(([key]) =>
       document.getElementById(key === "activitiesNav" ? "activities" : key),
@@ -45,21 +70,31 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
-  const links = [
-    ["home", "#home"],
-    ["about", "#about"],
-    ["services", "#services"],
-    ["projects", "#projects"],
-    ["network", "#network"],
-    ["gallery", "#gallery"],
-    ["activitiesNav", "#activities"],
-    ["contact", "#contact"],
-  ];
+  // Language Selector Component
+  const LanguageSelector = () => (
+    <div className="flex items-center gap-2 rounded-lg border border-white/20 px-2">
+      <Languages size={17} className="text-[#d5b13f]" />
 
-  const changeLanguage = (language) => {
-    i18n.changeLanguage(language);
-    localStorage.setItem("language", language);
-  };
+      <select
+        value={i18n.resolvedLanguage || i18n.language || "en"}
+        onChange={(e) => changeLanguage(e.target.value)}
+        className="cursor-pointer bg-transparent py-2 text-sm font-semibold text-white outline-none"
+        aria-label="Select language"
+      >
+        <option value="en" className="bg-[#0b1f3a]">
+          English
+        </option>
+
+        <option value="mr" className="bg-[#0b1f3a]">
+          मराठी
+        </option>
+
+        <option value="hi" className="bg-[#0b1f3a]">
+          हिन्दी
+        </option>
+      </select>
+    </div>
+  );
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
@@ -88,7 +123,7 @@ export default function Navbar() {
             </span>
           </a>
 
-          {/* Navigation */}
+          {/* Desktop Navigation */}
           <div className="hidden items-center gap-5 xl:gap-7 lg:flex">
             {links.map(([key, href]) => {
               const sectionId = href.replace("#", "");
@@ -118,26 +153,7 @@ export default function Navbar() {
 
           {/* Language Selector + Contact */}
           <div className="hidden items-center gap-3 lg:flex">
-            <div className="flex items-center gap-2 rounded-lg border border-white/20 px-2">
-              <Languages size={17} className="text-[#d5b13f]" />
-
-              <select
-                value={i18n.resolvedLanguage || "en"}
-                onChange={(e) => changeLanguage(e.target.value)}
-                className="cursor-pointer bg-transparent py-2 text-sm font-semibold text-white outline-none"
-                aria-label="Select language"
-              >
-                <option value="en" className="bg-[#0b1f3a]">
-                  English
-                </option>
-                <option value="mr" className="bg-[#0b1f3a]">
-                  मराठी
-                </option>
-                <option value="hi" className="bg-[#0b1f3a]">
-                  हिन्दी
-                </option>
-              </select>
-            </div>
+            <LanguageSelector />
 
             <a
               href={`tel:${company.phone}`}
@@ -171,7 +187,7 @@ export default function Navbar() {
               </span>
 
               <select
-                value={i18n.resolvedLanguage || "en"}
+                value={i18n.resolvedLanguage || i18n.language || "en"}
                 onChange={(e) => changeLanguage(e.target.value)}
                 className="bg-transparent text-sm font-semibold text-white outline-none"
                 aria-label="Select language"
@@ -179,15 +195,18 @@ export default function Navbar() {
                 <option value="en" className="bg-[#0b1f3a]">
                   English
                 </option>
+
                 <option value="mr" className="bg-[#0b1f3a]">
                   मराठी
                 </option>
+
                 <option value="hi" className="bg-[#0b1f3a]">
                   हिन्दी
                 </option>
               </select>
             </div>
 
+            {/* Mobile Navigation Links */}
             {links.map(([key, href]) => (
               <a
                 key={href}
@@ -199,6 +218,7 @@ export default function Navbar() {
               </a>
             ))}
 
+            {/* Mobile Contact */}
             <a
               href={`tel:${company.phone}`}
               className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#d5b13f] px-4 py-3 font-extrabold text-[#0b1f3a]"

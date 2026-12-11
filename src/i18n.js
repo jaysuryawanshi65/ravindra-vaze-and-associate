@@ -13,6 +13,8 @@ const resources = {
       services: "Services",
       projects: "Projects",
       network: "Network",
+      events: "Events",
+      technicalGuide: "Technical Guide",
       gallery: "Gallery",
       activitiesNav: "Activities",
       contact: "Contact",
@@ -80,7 +82,7 @@ const resources = {
         "Project management and coordination support for civil and construction projects.",
       service3Title: "Redevelopment",
       service3Description:
-        "Society and building redevelopment consultancy and coordination.",
+        "For start to handover consultancy completion for society chairman secretary and flat owners document verification and with all type of technical team completion",
       service4Title: "Tendering",
       service4Description: "Tender preparation and submission management.",
       service5Title: "Detailed Project Report",
@@ -184,6 +186,47 @@ const resources = {
         "Wooden Works Contractor",
         "General Services",
       ],
+
+      // Technical Guide
+      technicalGuide: "Technical Guide",
+      learnGrow: "Learn & Grow",
+      technicalDescription:
+        "Explore technical knowledge, learning opportunities, internships and career opportunities.",
+      youtubeChannel: "YouTube Channel",
+      courses: "Courses",
+      internships: "Internships",
+      jobs: "Jobs",
+      ravindraVaze: "Ravindra Vaze",
+      youtubeDescription:
+        "Explore videos, technical knowledge, professional guidance and industry-related content from Ravindra Vaze.",
+      visitYoutube: "Visit YouTube Channel",
+      technicalCourses: "Technical Courses",
+      coursesDescription:
+        "Technical courses and professional learning programs will be listed here.",
+      coursesComingSoon: "Courses Coming Soon",
+      internshipOpportunities: "Internship Opportunities",
+      internshipDescription:
+        "Internship opportunities, eligibility details and application information will be available here.",
+      internshipsComingSoon: "Internships Coming Soon",
+      careerOpportunities: "Career Opportunities",
+      jobsDescription:
+        "Job openings, eligibility criteria and application details will be published here.",
+      jobsComingSoon: "Job Opportunities Coming Soon",
+
+      // Events
+      events: "Events",
+      ourEvents: "Our Events",
+      eventsTitle: "Events & Memories",
+      eventsDescription:
+        "A collection of professional events, industry meetings and celebrations.",
+      ultratechEvent: "UltraTech Event",
+      accCement: "ACC Cement",
+      architectEvent: "Architect Event",
+      engineerEvent: "Engineer Event",
+      awardEvent: "Award Event",
+      photosComingSoon: "Photos Coming Soon",
+      eventPhotosDescription: "Event photographs will be added here.",
+      photos: "Photos",
 
       // PROJECTS
       projectsSectionEyebrow: "Selected Experience",
@@ -335,6 +378,8 @@ const resources = {
       services: "सेवा",
       projects: "प्रकल्प",
       network: "नेटवर्क",
+      events: "कार्यक्रम",
+      technicalGuide: "तांत्रिक मार्गदर्शन",
       gallery: "गॅलरी",
       activitiesNav: "उपक्रम",
       contact: "संपर्क",
@@ -506,6 +551,45 @@ const resources = {
         "सामान्य सेवा",
       ],
 
+      technicalGuide: "तांत्रिक मार्गदर्शन",
+      learnGrow: "शिका आणि प्रगती करा",
+      technicalDescription:
+        "तांत्रिक ज्ञान, प्रशिक्षण, इंटर्नशिप आणि करिअरच्या संधी जाणून घ्या.",
+      youtubeChannel: "यूट्यूब चॅनेल",
+      courses: "अभ्यासक्रम",
+      internships: "इंटर्नशिप",
+      jobs: "नोकऱ्या",
+      ravindraVaze: "रवींद्र वझे",
+      youtubeDescription:
+        "रवींद्र वझे यांचे व्हिडिओ, तांत्रिक ज्ञान आणि व्यावसायिक मार्गदर्शन जाणून घ्या.",
+      visitYoutube: "यूट्यूब चॅनेलला भेट द्या",
+      technicalCourses: "तांत्रिक अभ्यासक्रम",
+      coursesDescription:
+        "तांत्रिक अभ्यासक्रम आणि प्रशिक्षण कार्यक्रमांची माहिती येथे उपलब्ध होईल.",
+      coursesComingSoon: "अभ्यासक्रम लवकरच उपलब्ध होतील",
+      internshipOpportunities: "इंटर्नशिपच्या संधी",
+      internshipDescription:
+        "इंटर्नशिपच्या संधी, पात्रता आणि अर्जाची माहिती येथे उपलब्ध होईल.",
+      internshipsComingSoon: "इंटर्नशिप लवकरच उपलब्ध होतील",
+      careerOpportunities: "करिअरच्या संधी",
+      jobsDescription:
+        "नोकरीच्या संधी, पात्रता आणि अर्जाची माहिती येथे प्रसिद्ध केली जाईल.",
+      jobsComingSoon: "नोकरीच्या संधी लवकरच उपलब्ध होतील",
+
+      events: "कार्यक्रम",
+      ourEvents: "आमचे कार्यक्रम",
+      eventsTitle: "कार्यक्रम आणि आठवणी",
+      eventsDescription:
+        "व्यावसायिक कार्यक्रम, उद्योग क्षेत्रातील बैठका आणि समारंभांचा संग्रह.",
+      ultratechEvent: "अल्ट्राटेक कार्यक्रम",
+      accCement: "एसीसी सिमेंट",
+      architectEvent: "आर्किटेक्ट कार्यक्रम",
+      engineerEvent: "इंजिनिअर कार्यक्रम",
+      awardEvent: "पुरस्कार सोहळा",
+      photosComingSoon: "फोटो लवकरच उपलब्ध होतील",
+      eventPhotosDescription: "कार्यक्रमांचे फोटो येथे जोडले जातील.",
+      photos: "फोटो",
+
       // PROJECTS
       projectsSectionEyebrow: "निवडक अनुभव",
       projectsSectionTitle: "नागरी कामांचा",
@@ -655,6 +739,8 @@ const resources = {
       services: "सेवाएँ",
       projects: "प्रोजेक्ट्स",
       network: "नेटवर्क",
+      events: "कार्यक्रम",
+      technicalGuide: "तकनीकी मार्गदर्शन",
       gallery: "गैलरी",
       activitiesNav: "गतिविधियाँ",
       contact: "संपर्क",
@@ -827,6 +913,45 @@ const resources = {
         "वुडन वर्क्स ठेकेदार",
         "सामान्य सेवाएँ",
       ],
+
+      technicalGuide: "तकनीकी मार्गदर्शन",
+      learnGrow: "सीखें और आगे बढ़ें",
+      technicalDescription:
+        "तकनीकी ज्ञान, प्रशिक्षण, इंटर्नशिप और करियर के अवसरों के बारे में जानें।",
+      youtubeChannel: "यूट्यूब चैनल",
+      courses: "कोर्स",
+      internships: "इंटर्नशिप",
+      jobs: "नौकरियां",
+      ravindraVaze: "रविंद्र वझे",
+      youtubeDescription:
+        "रविंद्र वझे के वीडियो, तकनीकी ज्ञान और पेशेवर मार्गदर्शन देखें।",
+      visitYoutube: "यूट्यूब चैनल देखें",
+      technicalCourses: "तकनीकी कोर्स",
+      coursesDescription:
+        "तकनीकी कोर्स और प्रशिक्षण कार्यक्रमों की जानकारी यहां उपलब्ध होगी।",
+      coursesComingSoon: "कोर्स जल्द उपलब्ध होंगे",
+      internshipOpportunities: "इंटर्नशिप के अवसर",
+      internshipDescription:
+        "इंटर्नशिप, पात्रता और आवेदन की जानकारी यहां उपलब्ध होगी।",
+      internshipsComingSoon: "इंटर्नशिप जल्द उपलब्ध होगी",
+      careerOpportunities: "करियर के अवसर",
+      jobsDescription:
+        "नौकरी के अवसर, पात्रता और आवेदन की जानकारी यहां प्रकाशित की जाएगी।",
+      jobsComingSoon: "नौकरी के अवसर जल्द उपलब्ध होंगे",
+
+      events: "कार्यक्रम",
+      ourEvents: "हमारे कार्यक्रम",
+      eventsTitle: "कार्यक्रम और यादें",
+      eventsDescription:
+        "पेशेवर कार्यक्रमों, उद्योग बैठकों और समारोहों का संग्रह।",
+      ultratechEvent: "अल्ट्राटेक कार्यक्रम",
+      accCement: "एसीसी सीमेंट",
+      architectEvent: "आर्किटेक्ट कार्यक्रम",
+      engineerEvent: "इंजीनियर कार्यक्रम",
+      awardEvent: "पुरस्कार समारोह",
+      photosComingSoon: "फोटो जल्द उपलब्ध होंगे",
+      eventPhotosDescription: "कार्यक्रमों की तस्वीरें यहां जोड़ी जाएंगी।",
+      photos: "फोटो",
 
       // PROJECTS
       projectsSectionEyebrow: "चुनिंदा अनुभव",

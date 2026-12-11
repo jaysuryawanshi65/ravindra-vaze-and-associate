@@ -8,34 +8,89 @@ const pages = Array.from({ length: 93 }, (_, i) => ({
   num: i + 1,
 }));
 
+// Temporary category mapping
+const categories = [
+  { id: "all", label: "All Photos", start: 1, end: 93 },
+  { id: "residential", label: "Residential Projects", start: 1, end: 20 },
+  { id: "commercial", label: "Commercial Projects", start: 21, end: 40 },
+  { id: "redevelopment", label: "Redevelopment", start: 41, end: 55 },
+  { id: "site", label: "Site Visits", start: 56, end: 70 },
+  { id: "meetings", label: "Meetings & Events", start: 71, end: 85 },
+  { id: "other", label: "Other Activities", start: 86, end: 93 },
+];
+
 export default function Gallery() {
   const { t } = useTranslation();
 
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState(null);
+  const [activeCategory, setActiveCategory] = useState("all");
 
   const perPage = 12;
 
+  const filteredPages = useMemo(() => {
+    const category = categories.find(
+      (item) => item.id === activeCategory
+    );
+
+    if (activeCategory === "all") return pages;
+
+    return pages.filter(
+      (item) =>
+        item.num >= category.start &&
+        item.num <= category.end
+    );
+  }, [activeCategory]);
+
+  const total = Math.ceil(filteredPages.length / perPage);
+
   const visible = useMemo(
-    () => pages.slice(page * perPage, (page + 1) * perPage),
-    [page],
+    () => filteredPages.slice(page * perPage, (page + 1) * perPage),
+    [filteredPages, page]
   );
 
-  const total = Math.ceil(pages.length / perPage);
+  const changeCategory = (categoryId) => {
+    setActiveCategory(categoryId);
+    setPage(0);
+  };
 
   const move = (delta) => {
-    setSelected((i) => (i + delta + pages.length) % pages.length);
+    setSelected((current) => {
+      if (current === null) return null;
+
+      return (current + delta + pages.length) % pages.length;
+    });
   };
 
   return (
     <section id="gallery" className="section-pad bg-white">
       <div className="container-shell">
+
         <SectionHeading
           eyebrow={t("galleryEyebrow")}
           title={t("galleryTitle")}
           accent={t("galleryAccent")}
           description={t("galleryDescription")}
         />
+
+        {/* CATEGORY TABS */}
+        <div className="mb-8 overflow-x-auto">
+          <div className="flex min-w-max items-center gap-3 pb-2">
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                onClick={() => changeCategory(category.id)}
+                className={`rounded-full border px-5 py-3 text-sm font-bold transition ${
+                  activeCategory === category.id
+                    ? "border-[#0b1f3a] bg-[#0b1f3a] text-[#d5b13f] shadow-md"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-[#d5b13f] hover:text-[#a17e24]"
+                }`}
+              >
+                {category.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* GALLERY HEADER */}
         <div className="mb-7 flex items-center justify-between gap-4">
@@ -44,7 +99,9 @@ export default function Gallery() {
 
             {t("portfolioGallery")}
 
-            <span className="text-slate-400">· {t("portfolioPages")}</span>
+            <span className="text-slate-400">
+              · {filteredPages.length} Photos
+            </span>
           </div>
 
           <span className="text-xs font-semibold text-slate-400">
@@ -53,7 +110,7 @@ export default function Gallery() {
         </div>
 
         {/* IMAGE GRID */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {visible.map((item) => (
             <button
               key={item.num}

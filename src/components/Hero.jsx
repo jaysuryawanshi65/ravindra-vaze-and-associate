@@ -94,12 +94,12 @@ export default function Hero() {
         </div>
 
         {/* Right Image */}
-        <div className="relative mx-auto w-full max-w-[780px] lg:ml-auto">
+        <div className="relative mx-auto w-full max-w-[580px] lg:ml-auto">
           <div className="absolute -inset-3 rounded-[28px] border border-[#d5b13f]/35" />
 
           <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-white shadow-2xl">
             <img
-              src="/images/hero-building.jpg"
+              src="/images/hero-building1.jpeg"
               alt={t("heroImageAlt")}
               className="h-auto w-full object-contain"
             />

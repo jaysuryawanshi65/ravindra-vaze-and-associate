@@ -11,7 +11,7 @@ export const company = {
 export const services = [
   { title: 'Total Project Consultancy', description: 'End-to-end project planning and execution support, from initial planning through project delivery.', icon: 'Building2' },
   { title: 'Project Management Consultancy', short: 'PMC', description: 'Project management and coordination support for civil and construction projects.', icon: 'ClipboardCheck' },
-  { title: 'Redevelopment', description: 'Society and building redevelopment consultancy and coordination.', icon: 'Blocks' },
+  { title: 'Redevelopment', description: 'For start to handover consultancy completion for society chairman secretary and flat owners document verification and with all type of technical team completion', icon: 'Blocks' },
   { title: 'Tendering', description: 'Tender preparation and submission management.', icon: 'FileText' },
   { title: 'Detailed Project Report', short: 'DPR', description: 'Detailed Project Report preparation.', icon: 'Files' },
   { title: 'Plan Sanction', description: 'Municipal and PMRDA plan sanction coordination.', icon: 'FileCheck2' },
