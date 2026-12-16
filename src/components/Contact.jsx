@@ -4,6 +4,7 @@ import { Mail, Phone, MapPin, MessageCircle, Send, Clock3 } from "lucide-react";
 
 import SectionHeading from "./SectionHeading";
 import { company } from "../data/siteData";
+import { supabase } from "../lib/supabase";
 
 export default function Contact() {
   const { t } = useTranslation();
@@ -11,15 +12,44 @@ export default function Contact() {
   const [form, setForm] = useState({
     name: "",
     email: "",
+    phone: "",
     service: "",
     message: "",
   });
 
-  const submit = (e) => {
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [formSuccess, setFormSuccess] = useState("");
+
+  const submit = async (e) => {
     e.preventDefault();
 
-    // Professional WhatsApp Message
-    const text = `
+    setSubmitting(true);
+    setFormError("");
+    setFormSuccess("");
+
+    // Open WhatsApp window immediately to avoid popup blocking
+    const whatsappWindow = window.open("about:blank", "_blank");
+
+    try {
+      // 1. Save enquiry in Supabase
+      const { error } = await supabase.from("enquiries").insert([
+        {
+          name: form.name.trim(),
+          email: form.email.trim() || null,
+          phone: form.phone.trim() || null,
+          service: form.service,
+          message: form.message.trim(),
+          status: "new",
+        },
+      ]);
+
+      if (error) {
+        throw error;
+      }
+
+      // 2. Create professional WhatsApp message
+      const text = `
 ${t("contactWhatsappGreeting")}
 
 I would like to enquire about your services.
@@ -30,6 +60,7 @@ I would like to enquire about your services.
 
 👤 Name: ${form.name.trim()}
 📧 Email: ${form.email.trim() || "Not provided"}
+📱 Phone: ${form.phone.trim() || "Not provided"}
 🛠️ Service Required: ${form.service}
 
 ━━━━━━━━━━━━━━━━━━━━
@@ -44,13 +75,42 @@ Thank you for your time.
 
 Regards,
 ${form.name.trim()}
-    `.trim();
+      `.trim();
 
-    const whatsappURL = `https://wa.me/91${company.phone}?text=${encodeURIComponent(
-      text,
-    )}`;
+      const whatsappURL = `https://wa.me/91${company.phone}?text=${encodeURIComponent(
+        text,
+      )}`;
 
-    window.open(whatsappURL, "_blank", "noopener,noreferrer");
+      // 3. Open WhatsApp after successful database save
+      if (whatsappWindow) {
+        whatsappWindow.location.href = whatsappURL;
+      } else {
+        window.location.href = whatsappURL;
+      }
+
+      setFormSuccess(
+        "Your enquiry has been saved successfully. Opening WhatsApp...",
+      );
+
+      // 4. Reset form
+      setForm({
+        name: "",
+        email: "",
+        phone: "",
+        service: "",
+        message: "",
+      });
+    } catch (error) {
+      console.error("Enquiry submission failed:", error);
+
+      if (whatsappWindow) {
+        whatsappWindow.close();
+      }
+
+      setFormError(error.message || "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const services = t("contactServiceOptions", {
@@ -192,6 +252,19 @@ ${form.name.trim()}
                 />
               </label>
 
+              {/* Phone */}
+              <label className="text-sm font-bold text-slate-700 sm:col-span-2">
+                Phone Number (Optional)
+                <input
+                  type="tel"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  maxLength={15}
+                  className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-[#bd982f]"
+                  placeholder="Enter your mobile number"
+                />
+              </label>
+
               {/* Service */}
               <label className="text-sm font-bold text-slate-700 sm:col-span-2">
                 {t("contactServiceRequired")}
@@ -231,12 +304,28 @@ ${form.name.trim()}
               </label>
             </div>
 
+            {/* Error Message */}
+            {formError && (
+              <div className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                {formError}
+              </div>
+            )}
+
+            {/* Success Message */}
+            {formSuccess && (
+              <div className="mt-5 rounded-xl bg-green-50 p-4 text-sm text-green-700">
+                {formSuccess}
+              </div>
+            )}
+
             <button
               type="submit"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#d5b13f] px-7 py-4 font-extrabold text-[#0b1f3a] transition hover:-translate-y-0.5 hover:bg-[#c6a02d]"
+              disabled={submitting}
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#d5b13f] px-7 py-4 font-extrabold text-[#0b1f3a] transition hover:-translate-y-0.5 hover:bg-[#c6a02d] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Send size={18} />
-              {t("contactSubmit")}
+
+              {submitting ? "Submitting..." : t("contactSubmit")}
             </button>
           </form>
         </div>
