@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import {
   Search,
   RefreshCw,
@@ -11,6 +12,7 @@ import {
   Phone,
   Calendar,
   Filter,
+  Menu,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
@@ -26,6 +28,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
   const [activeMenu, setActiveMenu] = useState("Dashboard");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [enquiries, setEnquiries] = useState([]);
   const [enquiryLoading, setEnquiryLoading] = useState(false);
@@ -141,7 +144,7 @@ export default function AdminDashboard() {
 
     if (error) {
       console.error("Enquiry loading error:", error);
-      alert("Unable to load enquiries: " + error.message);
+      toast.error("Unable to load enquiries: " + error.message);
     } else {
       setEnquiries(data || []);
     }
@@ -157,7 +160,7 @@ export default function AdminDashboard() {
       .eq("id", id);
 
     if (error) {
-      alert("Status update failed: " + error.message);
+      toast.error("Status update failed: " + error.message);
       return;
     }
 
@@ -173,6 +176,8 @@ export default function AdminDashboard() {
         status: newStatus,
       }));
     }
+
+    toast.success("Enquiry status updated successfully!");
   };
 
   // DELETE ENQUIRY
@@ -186,7 +191,7 @@ export default function AdminDashboard() {
     const { error } = await supabase.from("enquiries").delete().eq("id", id);
 
     if (error) {
-      alert("Delete failed: " + error.message);
+      toast.error("Delete failed: " + error.message);
       return;
     }
 
@@ -195,12 +200,14 @@ export default function AdminDashboard() {
     setSelectedEnquiry(null);
 
     loadCounts();
+
+    toast.success("Enquiry deleted successfully!");
   };
 
   // WHATSAPP REPLY
   const openWhatsApp = (phone, name) => {
     if (!phone) {
-      alert("Customer phone number is not available.");
+      toast.warning("Customer phone number is not available.");
       return;
     }
 
@@ -228,6 +235,12 @@ Ravindra Vaze & Associates`;
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/admin");
+  };
+
+  // MOBILE MENU SELECTION
+  const handleMenuSelect = (menuName) => {
+    setActiveMenu(menuName);
+    setMobileMenuOpen(false);
   };
 
   // DASHBOARD CARDS
@@ -278,11 +291,10 @@ Ravindra Vaze & Associates`;
 
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col md:flex-row">
-      {/* LEFT SIDEBAR */}
-      <aside className="w-full md:w-64 bg-[#0b1f3a] text-white flex flex-col md:min-h-screen">
+      {/* DESKTOP SIDEBAR */}
+      <aside className="hidden md:flex md:w-64 bg-[#0b1f3a] text-white flex-col md:min-h-screen shrink-0">
         <div className="p-6 border-b border-white/10">
           <h1 className="text-xl font-bold">R&V Associates</h1>
-
           <p className="text-gray-400 text-xs mt-1">Administration Panel</p>
         </div>
 
@@ -294,7 +306,7 @@ Ravindra Vaze & Associates`;
           {menuItems.map((item) => (
             <button
               key={item.name}
-              onClick={() => setActiveMenu(item.name)}
+              onClick={() => handleMenuSelect(item.name)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition ${
                 activeMenu === item.name
                   ? "bg-[#c39d31] text-white shadow-lg"
@@ -302,16 +314,13 @@ Ravindra Vaze & Associates`;
               }`}
             >
               <span className="text-lg">{item.icon}</span>
-
               <span className="font-medium text-sm">{item.name}</span>
             </button>
           ))}
         </nav>
 
-        {/* LOGGED IN USER */}
         <div className="p-4 border-t border-white/10">
           <p className="text-xs text-gray-400 mb-3">Logged in as</p>
-
           <p className="text-sm font-medium truncate mb-4">{email}</p>
 
           <button
@@ -324,9 +333,63 @@ Ravindra Vaze & Associates`;
       </aside>
 
       {/* MAIN CONTENT */}
-      <div className="flex-1 min-w-0">
-        {/* HEADER */}
-        <header className="bg-white shadow-sm px-6 py-5 flex justify-between items-center">
+      <div className="flex-1 min-w-0 w-full">
+        {/* MOBILE HEADER */}
+        <div className="md:hidden bg-[#0b1f3a] text-white p-4 flex justify-between items-center">
+          <div>
+            <h1 className="font-bold text-lg">R&V Associates</h1>
+            <p className="text-xs text-gray-400">Administration Panel</p>
+          </div>
+
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileMenuOpen}
+            className="p-2 rounded-lg hover:bg-white/10"
+          >
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+
+        {/* MOBILE NAVIGATION */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-[#0b1f3a] text-white p-4 space-y-2">
+            <p className="text-xs text-gray-400 uppercase tracking-wider px-3 mb-3">
+              Main Menu
+            </p>
+
+            {menuItems.map((item) => (
+              <button
+                key={item.name}
+                onClick={() => handleMenuSelect(item.name)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition ${
+                  activeMenu === item.name
+                    ? "bg-[#c39d31] text-white"
+                    : "text-gray-300 hover:bg-white/10"
+                }`}
+              >
+                <span className="text-lg">{item.icon}</span>
+                <span className="text-sm font-medium">{item.name}</span>
+              </button>
+            ))}
+
+            <div className="border-t border-white/10 pt-3 mt-3">
+              <p className="text-xs text-gray-400 mb-2 truncate">
+                Logged in as {email}
+              </p>
+
+              <button
+                onClick={handleLogout}
+                className="w-full bg-red-500/20 text-red-300 hover:bg-red-500 hover:text-white py-3 rounded-lg text-sm font-semibold transition"
+              >
+                ↪ Logout
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* DESKTOP HEADER */}
+        <header className="hidden md:flex bg-white shadow-sm px-6 py-5 justify-between items-center">
           <div>
             <h2 className="text-xl font-bold text-[#0b1f3a]">{activeMenu}</h2>
 
@@ -335,7 +398,7 @@ Ravindra Vaze & Associates`;
             </p>
           </div>
 
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-[#0b1f3a] text-white flex items-center justify-center font-bold">
               A
             </div>
@@ -346,7 +409,16 @@ Ravindra Vaze & Associates`;
           </div>
         </header>
 
-        <main className="p-5 md:p-8">
+        {/* MOBILE PAGE TITLE */}
+        <div className="md:hidden bg-white shadow-sm px-4 py-4">
+          <h2 className="text-lg font-bold text-[#0b1f3a]">{activeMenu}</h2>
+
+          <p className="text-xs text-gray-500 mt-1">
+            Ravindra Vaze & Associates / {activeMenu}
+          </p>
+        </div>
+
+        <main className="p-4 md:p-8">
           {/* DASHBOARD */}
           {activeMenu === "Dashboard" && (
             <>
@@ -413,7 +485,6 @@ Ravindra Vaze & Associates`;
           {/* ENQUIRIES MANAGEMENT */}
           {activeMenu === "Enquiries" && (
             <div>
-              {/* HEADER */}
               <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-7">
                 <div>
                   <h3 className="text-2xl font-bold text-[#0b1f3a]">
@@ -674,13 +745,15 @@ Ravindra Vaze & Associates`;
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
-                <Mail className="text-[#c39d31]" size={20} />
-                <span>{selectedEnquiry.email || "No email provided"}</span>
+              <div className="flex items-center gap-3 min-w-0">
+                <Mail className="text-[#c39d31] shrink-0" size={20} />
+                <span className="break-all">
+                  {selectedEnquiry.email || "No email provided"}
+                </span>
               </div>
 
               <div className="flex items-center gap-3">
-                <Phone className="text-[#c39d31]" size={20} />
+                <Phone className="text-[#c39d31] shrink-0" size={20} />
                 <span>{selectedEnquiry.phone || "No phone provided"}</span>
               </div>
 
@@ -693,13 +766,13 @@ Ravindra Vaze & Associates`;
               <div>
                 <p className="text-xs text-gray-500">Message</p>
 
-                <p className="mt-2 bg-gray-50 p-4 rounded-lg whitespace-pre-wrap">
+                <p className="mt-2 bg-gray-50 p-4 rounded-lg whitespace-pre-wrap break-words">
                   {selectedEnquiry.message}
                 </p>
               </div>
 
               <div className="flex items-center gap-3">
-                <Calendar className="text-[#c39d31]" size={20} />
+                <Calendar className="text-[#c39d31] shrink-0" size={20} />
 
                 <span>
                   {selectedEnquiry.created_at

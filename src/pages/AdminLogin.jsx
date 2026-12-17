@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 export default function AdminLogin() {
@@ -7,6 +9,7 @@ export default function AdminLogin() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -17,7 +20,6 @@ export default function AdminLogin() {
     setError("");
 
     try {
-      // Supabase authentication
       const { data, error: loginError } =
         await supabase.auth.signInWithPassword({
           email,
@@ -26,7 +28,6 @@ export default function AdminLogin() {
 
       if (loginError) throw loginError;
 
-      // Verify admin permission
       const { data: admin, error: adminError } = await supabase
         .from("admin_users")
         .select("user_id, role, is_active")
@@ -38,12 +39,20 @@ export default function AdminLogin() {
 
       if (!admin || !["admin", "staff"].includes(admin.role)) {
         await supabase.auth.signOut();
-        throw new Error("You are not authorized to access the admin panel.");
+        throw new Error(
+          "You are not authorized to access the admin panel."
+        );
       }
+
+      toast.success("Login successful! Welcome to Admin Dashboard.");
 
       navigate("/admin/dashboard");
     } catch (err) {
-      setError(err.message || "Login failed. Please try again.");
+      const errorMessage =
+        err.message || "Login failed. Please try again.";
+
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -55,7 +64,9 @@ export default function AdminLogin() {
         <div className="text-center mb-8">
           <div className="text-4xl mb-3">🏛️</div>
 
-          <h1 className="text-2xl font-bold text-[#0b1f3a]">Admin Login</h1>
+          <h1 className="text-2xl font-bold text-[#0b1f3a]">
+            Admin Login
+          </h1>
 
           <p className="text-gray-500 text-sm mt-2">
             Ravindra Vaze & Associates
@@ -63,6 +74,7 @@ export default function AdminLogin() {
         </div>
 
         <form onSubmit={handleLogin} className="space-y-5">
+          {/* EMAIL */}
           <div>
             <label className="block text-sm font-semibold mb-2">
               Email Address
@@ -78,25 +90,46 @@ export default function AdminLogin() {
             />
           </div>
 
+          {/* PASSWORD */}
           <div>
-            <label className="block text-sm font-semibold mb-2">Password</label>
+            <label className="block text-sm font-semibold mb-2">
+              Password
+            </label>
 
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-[#c39d31]"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                required
+                className="w-full border border-gray-300 rounded-lg pl-4 pr-12 py-3 outline-none focus:border-[#c39d31]"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#c39d31] transition"
+              >
+                {showPassword ? (
+                  <EyeOff size={20} />
+                ) : (
+                  <Eye size={20} />
+                )}
+              </button>
+            </div>
           </div>
 
+          {/* ERROR MESSAGE */}
           {error && (
             <div className="bg-red-100 text-red-700 p-3 rounded-lg text-sm">
               {error}
             </div>
           )}
 
+          {/* LOGIN BUTTON */}
           <button
             type="submit"
             disabled={loading}
@@ -107,7 +140,10 @@ export default function AdminLogin() {
         </form>
 
         <div className="text-center mt-6">
-          <a href="/" className="text-sm text-gray-500 hover:text-[#c39d31]">
+          <a
+            href="/"
+            className="text-sm text-gray-500 hover:text-[#c39d31]"
+          >
             ← Back to Website
           </a>
         </div>

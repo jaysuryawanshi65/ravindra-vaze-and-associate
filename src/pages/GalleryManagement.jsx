@@ -57,6 +57,39 @@ export default function GalleryManagement() {
   }, []);
 
   // =====================================
+  // GET NEXT CATEGORY ORDER
+  // =====================================
+
+  const getNextCategoryOrder = (category) => {
+    const categoryPhotos = photos.filter(
+      (photo) => photo.category === category,
+    );
+
+    if (categoryPhotos.length === 0) return 1;
+
+    return (
+      Math.max(
+        ...categoryPhotos.map((photo) => Number(photo.sort_order) || 0),
+      ) + 1
+    );
+  };
+
+  // =====================================
+  // SORT PHOTOS WITHIN CATEGORY
+  // =====================================
+
+  const sortCategoryPhotos = (categoryPhotos) => {
+    return [...categoryPhotos].sort((a, b) => {
+      const difference =
+        (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+
+      if (difference !== 0) return difference;
+
+      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    });
+  };
+
+  // =====================================
   // LOAD PHOTOS
   // =====================================
 
@@ -85,9 +118,12 @@ export default function GalleryManagement() {
   const openAddForm = () => {
     setEditingPhoto(null);
 
+    const category = "residential";
+
     setForm({
       ...EMPTY_FORM,
-      sort_order: photos.length + 1,
+      category,
+      sort_order: getNextCategoryOrder(category),
     });
 
     setFiles([]);
@@ -172,6 +208,7 @@ export default function GalleryManagement() {
 
     try {
       // EDIT EXISTING PHOTO
+
       if (editingPhoto) {
         const { error } = await supabase
           .from("gallery")
@@ -192,6 +229,9 @@ export default function GalleryManagement() {
       else {
         const rows = [];
 
+        // Get the next order for the selected category
+        const startOrder = getNextCategoryOrder(form.category);
+
         for (let i = 0; i < files.length; i++) {
           const file = files[i];
 
@@ -205,7 +245,7 @@ export default function GalleryManagement() {
             title: form.title.trim() || fileTitle,
             image_url: imageUrl,
             category: form.category,
-            sort_order: Number(form.sort_order) + i,
+            sort_order: startOrder + i,
             is_published: form.is_published,
           });
         }
@@ -293,24 +333,37 @@ export default function GalleryManagement() {
   };
 
   // =====================================
-  // CHANGE SORT ORDER
+  // CATEGORY-WISE CHANGE SORT ORDER
   // =====================================
 
   const changeSortOrder = async (photo, direction) => {
-    const currentIndex = photos.findIndex((item) => item.id === photo.id);
+    // Get only photos from the same category
+    const categoryPhotos = sortCategoryPhotos(
+      photos.filter((item) => item.category === photo.category),
+    );
+
+    const currentIndex = categoryPhotos.findIndex(
+      (item) => item.id === photo.id,
+    );
 
     const targetIndex = currentIndex + direction;
 
-    if (targetIndex < 0 || targetIndex >= photos.length) return;
+    if (targetIndex < 0 || targetIndex >= categoryPhotos.length) {
+      return;
+    }
 
-    const targetPhoto = photos[targetIndex];
+    const targetPhoto = categoryPhotos[targetIndex];
 
-    const firstOrder = photo.sort_order ?? currentIndex;
-    const secondOrder = targetPhoto.sort_order ?? targetIndex;
+    const firstOrder = Number(photo.sort_order) || currentIndex + 1;
 
+    const secondOrder = Number(targetPhoto.sort_order) || targetIndex + 1;
+
+    // Update first photo
     const { error } = await supabase
       .from("gallery")
-      .update({ sort_order: secondOrder })
+      .update({
+        sort_order: secondOrder,
+      })
       .eq("id", photo.id);
 
     if (error) {
@@ -318,13 +371,18 @@ export default function GalleryManagement() {
       return;
     }
 
+    // Update second photo
     const { error: secondError } = await supabase
       .from("gallery")
-      .update({ sort_order: firstOrder })
+      .update({
+        sort_order: firstOrder,
+      })
       .eq("id", targetPhoto.id);
 
     if (secondError) {
       alert(secondError.message);
+      await loadPhotos();
+      return;
     }
 
     await loadPhotos();
@@ -408,6 +466,7 @@ export default function GalleryManagement() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border bg-white p-5">
           <p className="text-sm text-slate-500">Total Photos</p>
+
           <h3 className="mt-2 text-3xl font-extrabold text-[#0b1f3a]">
             {photos.length}
           </h3>
@@ -415,6 +474,7 @@ export default function GalleryManagement() {
 
         <div className="rounded-xl border bg-white p-5">
           <p className="text-sm text-slate-500">Published</p>
+
           <h3 className="mt-2 text-3xl font-extrabold text-green-600">
             {photos.filter((p) => p.is_published).length}
           </h3>
@@ -422,6 +482,7 @@ export default function GalleryManagement() {
 
         <div className="rounded-xl border bg-white p-5">
           <p className="text-sm text-slate-500">Hidden</p>
+
           <h3 className="mt-2 text-3xl font-extrabold text-orange-500">
             {photos.filter((p) => !p.is_published).length}
           </h3>
@@ -487,7 +548,11 @@ export default function GalleryManagement() {
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {filteredPhotos.map((photo) => {
-            const originalIndex = photos.findIndex(
+            const categoryPhotos = sortCategoryPhotos(
+              photos.filter((item) => item.category === photo.category),
+            );
+
+            const categoryIndex = categoryPhotos.findIndex(
               (item) => item.id === photo.id,
             );
 
@@ -535,7 +600,7 @@ export default function GalleryManagement() {
                   <div className="flex items-center justify-between border-t pt-3">
                     <div className="flex gap-1">
                       <button
-                        disabled={originalIndex === 0}
+                        disabled={categoryIndex === 0}
                         onClick={() => changeSortOrder(photo, -1)}
                         className="rounded-lg border p-2 disabled:opacity-30"
                         title="Move Up"
@@ -544,7 +609,7 @@ export default function GalleryManagement() {
                       </button>
 
                       <button
-                        disabled={originalIndex === photos.length - 1}
+                        disabled={categoryIndex === categoryPhotos.length - 1}
                         onClick={() => changeSortOrder(photo, 1)}
                         className="rounded-lg border p-2 disabled:opacity-30"
                         title="Move Down"
@@ -618,7 +683,12 @@ export default function GalleryManagement() {
 
                 <input
                   value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      title: e.target.value,
+                    })
+                  }
                   placeholder="Leave blank to use file name"
                   className="w-full rounded-lg border p-3 outline-none focus:border-[#c39d31]"
                 />
@@ -631,9 +701,22 @@ export default function GalleryManagement() {
 
                 <select
                   value={form.category}
-                  onChange={(e) =>
-                    setForm({ ...form, category: e.target.value })
-                  }
+                  onChange={(e) => {
+                    const category = e.target.value;
+
+                    if (!editingPhoto) {
+                      setForm({
+                        ...form,
+                        category,
+                        sort_order: getNextCategoryOrder(category),
+                      });
+                    } else {
+                      setForm({
+                        ...form,
+                        category,
+                      });
+                    }
+                  }}
                   className="w-full rounded-lg border p-3"
                 >
                   {CATEGORIES.map((category) => (

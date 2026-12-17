@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { X, ChevronLeft, ChevronRight, Images } from "lucide-react";
+import {
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Images,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import SectionHeading from "./SectionHeading";
@@ -28,21 +33,28 @@ export default function Gallery() {
 
   const perPage = 12;
 
+  // =====================================
   // LOAD PUBLISHED PHOTOS FROM SUPABASE
+  // =====================================
+
   const loadPhotos = async () => {
     setLoading(true);
     setError("");
 
     const { data, error } = await supabase
       .from("gallery")
-      .select("id, title, image_url, category, sort_order")
+      .select("id, title, image_url, category, sort_order, created_at")
       .eq("is_published", true)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
 
     if (error) {
       console.error("Gallery loading error:", error);
-      setError("Unable to load gallery. Please try again later.");
+
+      setError(
+        "Unable to load gallery. Please try again later."
+      );
+
       setPhotos([]);
     } else {
       setPhotos(data || []);
@@ -55,48 +67,99 @@ export default function Gallery() {
     loadPhotos();
   }, []);
 
-  // FILTER PHOTOS BY CATEGORY
+  // =====================================
+  // FILTER AND SORT PHOTOS BY CATEGORY
+  // =====================================
+
   const filteredPhotos = useMemo(() => {
-    if (activeCategory === "all") {
-      return photos;
+    let result = [...photos];
+
+    if (activeCategory !== "all") {
+      result = result.filter(
+        (photo) => photo.category === activeCategory
+      );
     }
 
-    return photos.filter((photo) => photo.category === activeCategory);
+    return result.sort((a, b) => {
+      const difference =
+        (Number(a.sort_order) || 0) -
+        (Number(b.sort_order) || 0);
+
+      if (difference !== 0) return difference;
+
+      return (
+        new Date(b.created_at || 0) -
+        new Date(a.created_at || 0)
+      );
+    });
   }, [photos, activeCategory]);
 
+  // =====================================
   // PAGINATION
-  const totalPages = Math.ceil(filteredPhotos.length / perPage);
+  // =====================================
+
+  const totalPages = Math.ceil(
+    filteredPhotos.length / perPage
+  );
 
   const visiblePhotos = useMemo(() => {
-    return filteredPhotos.slice(page * perPage, (page + 1) * perPage);
+    return filteredPhotos.slice(
+      page * perPage,
+      (page + 1) * perPage
+    );
   }, [filteredPhotos, page]);
 
+  // =====================================
   // CHANGE CATEGORY
+  // =====================================
+
   const changeCategory = (categoryId) => {
     setActiveCategory(categoryId);
     setPage(0);
+    setSelected(null);
   };
 
+  // =====================================
   // LIGHTBOX NAVIGATION
+  // =====================================
+
   const move = (delta) => {
     setSelected((current) => {
-      if (current === null || filteredPhotos.length === 0) {
+      if (
+        current === null ||
+        filteredPhotos.length === 0
+      ) {
         return null;
       }
 
-      return (current + delta + filteredPhotos.length) % filteredPhotos.length;
+      return (
+        (current + delta + filteredPhotos.length) %
+        filteredPhotos.length
+      );
     });
   };
 
+  // =====================================
   // CATEGORY LABEL
+  // =====================================
+
   const categoryName = (id) => {
-    return CATEGORIES.find((category) => category.id === id)?.label || id;
+    return (
+      CATEGORIES.find(
+        (category) => category.id === id
+      )?.label || id
+    );
   };
+
+  // =====================================
+  // MAIN UI
+  // =====================================
 
   return (
     <section id="gallery" className="section-pad bg-white">
       <div className="container-shell">
         {/* SECTION HEADING */}
+
         <SectionHeading
           eyebrow={t("galleryEyebrow")}
           title={t("galleryTitle")}
@@ -105,6 +168,7 @@ export default function Gallery() {
         />
 
         {/* LOADING */}
+
         {loading ? (
           <div className="py-20 text-center">
             <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-slate-200 border-t-[#c39d31]" />
@@ -115,8 +179,11 @@ export default function Gallery() {
           </div>
         ) : error ? (
           /* ERROR */
+
           <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-16 text-center">
-            <p className="font-semibold text-red-600">{error}</p>
+            <p className="font-semibold text-red-600">
+              {error}
+            </p>
 
             <button
               onClick={loadPhotos}
@@ -127,9 +194,13 @@ export default function Gallery() {
           </div>
         ) : photos.length === 0 ? (
           /* EMPTY GALLERY */
+
           <div className="mx-auto max-w-2xl rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 px-6 py-20 text-center">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#0b1f3a]">
-              <Images size={38} className="text-[#d5b13f]" />
+              <Images
+                size={38}
+                className="text-[#d5b13f]"
+              />
             </div>
 
             <h3 className="mt-6 text-2xl font-extrabold text-[#0b1f3a]">
@@ -137,19 +208,22 @@ export default function Gallery() {
             </h3>
 
             <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-slate-500">
-              Our portfolio gallery is being updated. New project photographs
-              will be available soon.
+              Our portfolio gallery is being updated.
+              New project photographs will be available soon.
             </p>
           </div>
         ) : (
           <>
             {/* CATEGORY TABS */}
+
             <div className="mb-8 overflow-x-auto">
               <div className="flex min-w-max items-center gap-3 pb-2">
                 {CATEGORIES.map((category) => (
                   <button
                     key={category.id}
-                    onClick={() => changeCategory(category.id)}
+                    onClick={() =>
+                      changeCategory(category.id)
+                    }
                     className={`rounded-full border px-5 py-3 text-sm font-bold transition ${
                       activeCategory === category.id
                         ? "border-[#0b1f3a] bg-[#0b1f3a] text-[#d5b13f] shadow-md"
@@ -163,9 +237,13 @@ export default function Gallery() {
             </div>
 
             {/* GALLERY HEADER */}
+
             <div className="mb-7 flex items-center justify-between gap-4">
               <div className="flex items-center gap-2 text-sm font-bold text-[#0b1f3a]">
-                <Images size={19} className="text-[#bd982f]" />
+                <Images
+                  size={19}
+                  className="text-[#bd982f]"
+                />
 
                 {t("portfolioGallery")}
 
@@ -175,14 +253,19 @@ export default function Gallery() {
               </div>
 
               <span className="text-xs font-semibold text-slate-400">
-                {t("page")} {page + 1} {t("of")} {totalPages}
+                {t("page")} {page + 1} {t("of")}{" "}
+                {totalPages}
               </span>
             </div>
 
             {/* IMAGE GRID */}
+
             {filteredPhotos.length === 0 ? (
               <div className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 py-16 text-center">
-                <Images size={40} className="mx-auto text-[#c39d31]" />
+                <Images
+                  size={40}
+                  className="mx-auto text-[#c39d31]"
+                />
 
                 <h3 className="mt-4 font-bold text-[#0b1f3a]">
                   No Photos in This Category
@@ -195,21 +278,26 @@ export default function Gallery() {
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {visiblePhotos.map((photo) => {
-                  const photoIndex = filteredPhotos.findIndex(
-                    (item) => item.id === photo.id,
-                  );
+                  const photoIndex =
+                    filteredPhotos.findIndex(
+                      (item) => item.id === photo.id
+                    );
 
                   return (
                     <button
                       key={photo.id}
-                      onClick={() => setSelected(photoIndex)}
+                      onClick={() =>
+                        setSelected(photoIndex)
+                      }
                       className="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                     >
                       <div className="aspect-[4/3] overflow-hidden">
                         <img
                           loading="lazy"
                           src={photo.image_url}
-                          alt={photo.title || "Portfolio Photo"}
+                          alt={
+                            photo.title || "Portfolio Photo"
+                          }
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                         />
                       </div>
@@ -230,11 +318,14 @@ export default function Gallery() {
             )}
 
             {/* PAGINATION */}
+
             {totalPages > 1 && (
               <div className="mt-8 flex items-center justify-center gap-3">
                 <button
                   disabled={page === 0}
-                  onClick={() => setPage((previous) => previous - 1)}
+                  onClick={() =>
+                    setPage((previous) => previous - 1)
+                  }
                   className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-[#0b1f3a] disabled:opacity-30"
                 >
                   {t("previous")}
@@ -246,7 +337,9 @@ export default function Gallery() {
 
                 <button
                   disabled={page >= totalPages - 1}
-                  onClick={() => setPage((previous) => previous + 1)}
+                  onClick={() =>
+                    setPage((previous) => previous + 1)
+                  }
                   className="rounded-lg bg-[#0b1f3a] px-4 py-2 text-sm font-bold text-white disabled:opacity-30"
                 >
                   {t("next")}
@@ -258,6 +351,7 @@ export default function Gallery() {
       </div>
 
       {/* IMAGE LIGHTBOX */}
+
       {selected !== null && filteredPhotos[selected] && (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-[#061426]/95 p-4"
@@ -288,7 +382,10 @@ export default function Gallery() {
           >
             <img
               src={filteredPhotos[selected].image_url}
-              alt={filteredPhotos[selected].title || "Portfolio Photo"}
+              alt={
+                filteredPhotos[selected].title ||
+                "Portfolio Photo"
+              }
               className="max-h-[80vh] max-w-full rounded-lg object-contain"
             />
 
