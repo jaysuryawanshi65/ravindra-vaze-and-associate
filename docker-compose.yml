@@ -1,0 +1,20 @@
+services:
+
+  ravindra-vaze-website:
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+
+    image: ravindra-vaze-website:1.0
+
+    container_name: ravindra-vaze-container
+
+    ports:
+      - "8083:80"
+
+    restart: unless-stopped
