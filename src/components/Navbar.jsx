@@ -7,8 +7,10 @@ import {
   Building2,
   ArrowUpRight,
   Languages,
+  ShieldCheck,
 } from "lucide-react";
 
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { company } from "../data/siteData";
 
@@ -151,10 +153,20 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Language Selector + Contact */}
+          {/* Language + Admin + Contact */}
           <div className="hidden items-center gap-3 lg:flex">
             <LanguageSelector />
 
+            {/* Admin Login */}
+            <Link
+              to="/admin"
+              className="inline-flex h-12 items-center gap-2 rounded-xl border border-[#d5b13f] px-4 text-sm font-bold text-[#d5b13f] transition hover:bg-[#d5b13f] hover:text-[#0b1f3a]"
+            >
+              <ShieldCheck size={17} />
+              Admin
+            </Link>
+
+            {/* Contact */}
             <a
               href={`tel:${company.phone}`}
               className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#d5b13f] px-4 text-sm font-extrabold text-[#0b1f3a] shadow-lg transition hover:bg-white"
@@ -217,6 +229,16 @@ export default function Navbar() {
                 {t(key)}
               </a>
             ))}
+
+            {/* Mobile Admin */}
+            <Link
+              to="/admin"
+              onClick={() => setOpen(false)}
+              className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-[#d5b13f] px-4 py-3 font-bold text-[#d5b13f] transition hover:bg-[#d5b13f] hover:text-[#0b1f3a]"
+            >
+              <ShieldCheck size={18} />
+              Admin Login
+            </Link>
 
             {/* Mobile Contact */}
             <a

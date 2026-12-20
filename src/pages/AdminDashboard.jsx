@@ -13,6 +13,7 @@ import {
   Calendar,
   Filter,
   Menu,
+  ArrowLeft,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
@@ -341,14 +342,26 @@ Ravindra Vaze & Associates`;
             <p className="text-xs text-gray-400">Administration Panel</p>
           </div>
 
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={mobileMenuOpen}
-            className="p-2 rounded-lg hover:bg-white/10"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate("/")}
+              className="flex items-center gap-1 rounded-lg bg-[#c39d31] px-3 py-2 text-xs font-semibold text-white"
+            >
+              <ArrowLeft size={15} />
+              Website
+            </button>
+
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={
+                mobileMenuOpen ? "Close navigation" : "Open navigation"
+              }
+              aria-expanded={mobileMenuOpen}
+              className="p-2 rounded-lg hover:bg-white/10"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
 
         {/* MOBILE NAVIGATION */}
@@ -398,7 +411,15 @@ Ravindra Vaze & Associates`;
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => navigate("/")}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#c39d31] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#a98525]"
+            >
+              <ArrowLeft size={17} />
+              Visit Website
+            </button>
+
             <div className="w-10 h-10 rounded-full bg-[#0b1f3a] text-white flex items-center justify-center font-bold">
               A
             </div>
@@ -408,7 +429,6 @@ Ravindra Vaze & Associates`;
             </span>
           </div>
         </header>
-
         {/* MOBILE PAGE TITLE */}
         <div className="md:hidden bg-white shadow-sm px-4 py-4">
           <h2 className="text-lg font-bold text-[#0b1f3a]">{activeMenu}</h2>
